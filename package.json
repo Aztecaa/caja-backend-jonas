@@ -13,13 +13,17 @@
     "seed": "node prisma/seed.js"
   },
   "nodemonConfig": {
-  "ignore": ["sessions/*", "*.log"]
-},
+    "ignore": [
+      "sessions/*",
+      "*.log"
+    ]
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
     "@prisma/client": "^6.19.3",
+    "@sendgrid/mail": "^8.1.6",
     "@supabase/supabase-js": "^2.110.0",
     "bcrypt": "^6.0.0",
     "cloudinary": "^2.10.0",
@@ -31,7 +35,7 @@
     "jsonwebtoken": "^9.0.2",
     "multer": "^2.1.1",
     "nodemon": "^3.1.10",
-    "prisma": "^6.19.3",
+    "prisma": "^6.12.0",
     "session-file-store": "^1.5.0",
     "streamifier": "^0.1.1"
   }
