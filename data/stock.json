@@ -1,20 +1,1046 @@
 [
   {
-    "codigo": "123",
-    "nombre": "Producto de ejemplo",
-    "precioCosto": 1000,
+    "codigo": "7798112731280",
+    "nombre": "9 Yuyos Sab. Naranja",
+    "precioCosto": 0,
+    "precioVenta": 4000,
+    "cantidadUnidadesSueltas": 3,
+    "enPromocion": false,
+    "precio": 4000
+  },
+  {
+    "codigo": "7798112731570",
+    "nombre": "9 Yuyos Tradicional",
+    "precioCosto": 0,
+    "precioVenta": 4000,
+    "cantidadUnidadesSueltas": 3,
+    "enPromocion": false,
+    "precio": 4000
+  },
+  {
+    "codigo": "7798112731556",
+    "nombre": "9 Yuyos Guaraná",
+    "precioCosto": 0,
+    "precioVenta": 4000,
+    "cantidadUnidadesSueltas": 4,
+    "enPromocion": false,
+    "precio": 4000
+  },
+  {
+    "codigo": "7798112731273",
+    "nombre": "9 Yuyos Limon",
+    "precioCosto": 0,
+    "precioVenta": 4000,
+    "cantidadUnidadesSueltas": 5,
+    "enPromocion": false,
+    "precio": 4000
+  },
+  {
+    "codigo": "7798112730276",
+    "nombre": "9 Yuyos Organica",
+    "precioCosto": 0,
+    "precioVenta": 4000,
+    "cantidadUnidadesSueltas": 21,
+    "enPromocion": false,
+    "precio": 4000
+  },
+  {
+    "codigo": "7790480089734",
+    "nombre": "La Tranquera Tradicional",
+    "precioCosto": 0,
+    "precioVenta": 4000,
+    "cantidadUnidadesSueltas": 9,
+    "enPromocion": false,
+    "precio": 4000
+  },
+  {
+    "codigo": "7791680101257",
+    "nombre": "La Hoja",
+    "precioCosto": 0,
+    "precioVenta": 4000,
+    "cantidadUnidadesSueltas": 3,
+    "enPromocion": false,
+    "precio": 4000
+  },
+  {
+    "codigo": "7798500007966",
+    "nombre": "San Agustin Azucar",
+    "precioCosto": 0,
+    "precioVenta": 4000,
+    "cantidadUnidadesSueltas": 14,
+    "enPromocion": false,
+    "precio": 4000
+  },
+  {
+    "codigo": "7793704000911",
+    "nombre": "Playadito",
+    "precioCosto": 0,
+    "precioVenta": 4000,
+    "cantidadUnidadesSueltas": 3,
+    "enPromocion": false,
+    "precio": 4000
+  },
+  {
+    "codigo": "7792710000182",
+    "nombre": "Amanda",
+    "precioCosto": 0,
+    "precioVenta": 4000,
+    "cantidadUnidadesSueltas": 13,
+    "enPromocion": false,
+    "precio": 4000
+  },
+  {
+    "codigo": "7790710334535",
+    "nombre": "CBSe Yerba",
+    "precioCosto": 0,
+    "precioVenta": 4000,
+    "cantidadUnidadesSueltas": 7,
+    "enPromocion": false,
+    "precio": 4000
+  },
+  {
+    "codigo": "7790895642470",
+    "nombre": "Cepita anana 1L",
+    "precioCosto": 0,
+    "precioVenta": 6000,
+    "cantidadUnidadesSueltas": 10,
+    "enPromocion": false,
+    "precio": 6000
+  },
+  {
+    "codigo": "7790895009853",
+    "nombre": "Cepita Manzana 1L",
+    "precioCosto": 0,
+    "precioVenta": 6000,
+    "cantidadUnidadesSueltas": 10,
+    "enPromocion": false,
+    "precio": 6000
+  },
+  {
+    "codigo": "7790895009815",
+    "nombre": "Cepita Naranja 1L",
+    "precioCosto": 0,
+    "precioVenta": 6000,
+    "cantidadUnidadesSueltas": 10,
+    "enPromocion": false,
+    "precio": 6000
+  },
+  {
+    "codigo": "7790895009846",
+    "nombre": "Cepita Durazno 1L",
+    "precioCosto": 0,
+    "precioVenta": 6000,
+    "cantidadUnidadesSueltas": 10,
+    "enPromocion": false,
+    "precio": 6000
+  },
+  {
+    "codigo": "7790895000737",
+    "nombre": "Cepita Multifruta 200ml",
+    "precioCosto": 0,
+    "precioVenta": 2000,
+    "cantidadUnidadesSueltas": 998,
+    "enPromocion": false,
+    "precio": 2000
+  },
+  {
+    "codigo": "7790895643729",
+    "nombre": "Ades Durazno 200ml",
+    "precioCosto": 0,
+    "precioVenta": 2000,
+    "cantidadUnidadesSueltas": 998,
+    "enPromocion": false,
+    "precio": 2000
+  },
+  {
+    "codigo": "7790895643767",
+    "nombre": "Ades Frutas Trop. 200ml",
+    "precioCosto": 0,
+    "precioVenta": 2000,
+    "cantidadUnidadesSueltas": 998,
+    "enPromocion": false,
+    "precio": 2000
+  },
+  {
+    "codigo": "7790895643743",
+    "nombre": "Ades Manzana 200ml",
+    "precioCosto": 0,
+    "precioVenta": 2000,
+    "cantidadUnidadesSueltas": 998,
+    "enPromocion": false,
+    "precio": 2000
+  },
+  {
+    "codigo": "7790895641596",
+    "nombre": "Cepita Naranja 200ml",
+    "precioCosto": 0,
+    "precioVenta": 2000,
+    "cantidadUnidadesSueltas": 998,
+    "enPromocion": false,
+    "precio": 2000
+  },
+  {
+    "codigo": "7790895000720",
+    "nombre": "Cepita Manzana 200ml",
+    "precioCosto": 0,
+    "precioVenta": 2000,
+    "cantidadUnidadesSueltas": 998,
+    "enPromocion": false,
+    "precio": 2000
+  },
+  {
+    "codigo": "7790895002991",
+    "nombre": "Cepita Durazno 200ml",
+    "precioCosto": 0,
+    "precioVenta": 2000,
+    "cantidadUnidadesSueltas": 998,
+    "enPromocion": false,
+    "precio": 2000
+  },
+  {
+    "codigo": "7790895067587",
+    "nombre": "Coca Cero Lata",
+    "precioCosto": 0,
+    "precioVenta": 3000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 3000
+  },
+  {
+    "codigo": "7790895000232",
+    "nombre": "Coca Cola Lata",
+    "precioCosto": 0,
+    "precioVenta": 3000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 3000
+  },
+  {
+    "codigo": "7790895000256",
+    "nombre": "Fanta Lata",
+    "precioCosto": 0,
+    "precioVenta": 3000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 3000
+  },
+  {
+    "codigo": "7790895000270",
+    "nombre": "Sprite Lata",
+    "precioCosto": 0,
+    "precioVenta": 3000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 3000
+  },
+  {
+    "codigo": "7798422620076",
+    "nombre": "Monster Pineapple",
+    "precioCosto": 0,
+    "precioVenta": 6000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 6000
+  },
+  {
+    "codigo": "1007084703703",
+    "nombre": "Monster Naranja",
+    "precioCosto": 0,
+    "precioVenta": 6000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 6000
+  },
+  {
+    "codigo": "7798422620083",
+    "nombre": "Monster The Doctor",
+    "precioCosto": 0,
+    "precioVenta": 6000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 6000
+  },
+  {
+    "codigo": "7798422620014",
+    "nombre": "Monster Original",
+    "precioCosto": 0,
+    "precioVenta": 6000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 6000
+  },
+  {
+    "codigo": "7798422620069",
+    "nombre": "Monster Watermelon",
+    "precioCosto": 0,
+    "precioVenta": 6000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 6000
+  },
+  {
+    "codigo": "7790895003868",
+    "nombre": "Bonaqua 500ml",
+    "precioCosto": 0,
+    "precioVenta": 3500,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 3500
+  },
+  {
+    "codigo": "7790895003875",
+    "nombre": "Bonaqua 1.5L",
+    "precioCosto": 0,
+    "precioVenta": 6000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 6000
+  },
+  {
+    "codigo": "7790895640025",
+    "nombre": "Powerade Blue",
+    "precioCosto": 0,
+    "precioVenta": 4500,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 4500
+  },
+  {
+    "codigo": "7790895648687",
+    "nombre": "Powerade Uva",
+    "precioCosto": 0,
+    "precioVenta": 4500,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 4500
+  },
+  {
+    "codigo": "7790895641183",
+    "nombre": "Powerade Frut. Tropicales",
+    "precioCosto": 0,
+    "precioVenta": 4500,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 4500
+  },
+  {
+    "codigo": "7790895640032",
+    "nombre": "Powerade Naranja",
+    "precioCosto": 0,
+    "precioVenta": 4500,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 4500
+  },
+  {
+    "codigo": "7790895640018",
+    "nombre": "Powerade Manzana",
+    "precioCosto": 0,
+    "precioVenta": 4500,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 4500
+  },
+  {
+    "codigo": "7798112730283",
+    "nombre": "Supermate Yerba",
+    "precioCosto": 0,
+    "precioVenta": 5000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 5000
+  },
+  {
+    "codigo": "7791787100283",
+    "nombre": "Trio Surtidas",
+    "precioCosto": 0,
+    "precioVenta": 4000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 4000
+  },
+  {
+    "codigo": "7790040143586",
+    "nombre": "Lia MediaTarde",
+    "precioCosto": 0,
+    "precioVenta": 3000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 3000
+  },
+  {
+    "codigo": "7793450000524",
+    "nombre": "Ronda Triangul.",
+    "precioCosto": 0,
+    "precioVenta": 4000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 4000
+  },
+  {
+    "codigo": "7790040149021",
+    "nombre": "Lia Surtido",
+    "precioCosto": 0,
+    "precioVenta": 4000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 4000
+  },
+  {
+    "codigo": "7790040147720",
+    "nombre": "Bagley Surtido",
+    "precioCosto": 0,
+    "precioVenta": 5000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 5000
+  },
+  {
+    "codigo": "7790040143364",
+    "nombre": "Arcor Surtido Diversion",
+    "precioCosto": 0,
+    "precioVenta": 5000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 5000
+  },
+  {
+    "codigo": "7791568000702",
+    "nombre": "Firenze Pamela Chips",
+    "precioCosto": 0,
+    "precioVenta": 3000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 3000
+  },
+  {
+    "codigo": "7791568000719",
+    "nombre": "Firenze Pamela Limon",
+    "precioCosto": 0,
+    "precioVenta": 3000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 3000
+  },
+  {
+    "codigo": "7793123160029",
+    "nombre": "Oblita Frutilla",
+    "precioCosto": 0,
+    "precioVenta": 1000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 1000
+  },
+  {
+    "codigo": "7793123160012",
+    "nombre": "Oblita Limon",
+    "precioCosto": 0,
+    "precioVenta": 1000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 1000
+  },
+  {
+    "codigo": "7790040139176",
+    "nombre": "Polvorita Frutilla",
+    "precioCosto": 0,
     "precioVenta": 1500,
-    "cantidadUnidadesSueltas": 162,
+    "cantidadUnidadesSueltas": 999,
     "enPromocion": false,
     "precio": 1500
   },
   {
-    "codigo": "789",
-    "nombre": "Producto de ejemplo 2",
-    "precioCosto": 2000,
-    "precioVenta": 2800,
-    "cantidadUnidadesSueltas": 19,
+    "codigo": "7790040139169",
+    "nombre": "Polvorita Vainilla",
+    "precioCosto": 0,
+    "precioVenta": 1500,
+    "cantidadUnidadesSueltas": 999,
     "enPromocion": false,
-    "precio": 2800
+    "precio": 1500
+  },
+  {
+    "codigo": "7790040143548",
+    "nombre": "Bagley Mellizas",
+    "precioCosto": 0,
+    "precioVenta": 4000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 4000
+  },
+  {
+    "codigo": "7790040139183",
+    "nombre": "Polvorita Choco",
+    "precioCosto": 0,
+    "precioVenta": 1500,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 1500
+  },
+  {
+    "codigo": "7790040143517",
+    "nombre": "Bagley Rumbas",
+    "precioCosto": 0,
+    "precioVenta": 4000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 4000
+  },
+  {
+    "codigo": "7790040139657",
+    "nombre": "Bagley Merengadas",
+    "precioCosto": 0,
+    "precioVenta": 4000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 4000
+  },
+  {
+    "codigo": "7790040133488",
+    "nombre": "Bagley Sonrisas",
+    "precioCosto": 0,
+    "precioVenta": 4000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 4000
+  },
+  {
+    "codigo": "7792200000128",
+    "nombre": "9 de Oro Agridulce",
+    "precioCosto": 0,
+    "precioVenta": 4000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 4000
+  },
+  {
+    "codigo": "7792200000159",
+    "nombre": "9 de Oro Clasicas",
+    "precioCosto": 0,
+    "precioVenta": 4000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 4000
+  },
+  {
+    "codigo": "7790040133211",
+    "nombre": "Lia Vocacion Acaramelada",
+    "precioCosto": 0,
+    "precioVenta": 2000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 2000
+  },
+  {
+    "codigo": "7790040146389",
+    "nombre": "Lia Vocacion Clasicas",
+    "precioCosto": 0,
+    "precioVenta": 2000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 2000
+  },
+  {
+    "codigo": "c100",
+    "nombre": "Caramelo 100$",
+    "precioCosto": 0,
+    "precioVenta": 100,
+    "cantidadUnidadesSueltas": 9999999,
+    "enPromocion": false,
+    "precio": 100
+  },
+  {
+    "codigo": "c200",
+    "nombre": "Caramelo 200$",
+    "precioCosto": 0,
+    "precioVenta": 200,
+    "cantidadUnidadesSueltas": 999999,
+    "enPromocion": false,
+    "precio": 200
+  },
+  {
+    "codigo": "L1",
+    "nombre": "Lentes Aumento",
+    "precioCosto": 0,
+    "precioVenta": 20000,
+    "cantidadUnidadesSueltas": 20,
+    "enPromocion": false,
+    "precio": 20000
+  },
+  {
+    "codigo": "ls",
+    "nombre": "Lente de Sol",
+    "precioCosto": 0,
+    "precioVenta": 17000,
+    "cantidadUnidadesSueltas": 30,
+    "enPromocion": false,
+    "precio": 17000
+  },
+  {
+    "codigo": "c1000",
+    "nombre": "Chupetin 1000$",
+    "precioCosto": 0,
+    "precioVenta": 1000,
+    "cantidadUnidadesSueltas": 99999,
+    "enPromocion": false,
+    "precio": 1000
+  },
+  {
+    "codigo": "c500",
+    "nombre": "Chupetin 500$",
+    "precioCosto": 0,
+    "precioVenta": 500,
+    "cantidadUnidadesSueltas": 99999,
+    "enPromocion": false,
+    "precio": 500
+  },
+  {
+    "codigo": "77904744",
+    "nombre": "La Yapa",
+    "precioCosto": 0,
+    "precioVenta": 1000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 1000
+  },
+  {
+    "codigo": "77948496",
+    "nombre": "Topline 7 Violet Cherry",
+    "precioCosto": 0,
+    "precioVenta": 2000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 2000
+  },
+  {
+    "codigo": "77951113",
+    "nombre": "Topline 7 Strawberry",
+    "precioCosto": 0,
+    "precioVenta": 2000,
+    "cantidadUnidadesSueltas": 9999,
+    "enPromocion": false,
+    "precio": 2000
+  },
+  {
+    "codigo": "77948588",
+    "nombre": "Topline 7 Sandia",
+    "precioCosto": 0,
+    "precioVenta": 2000,
+    "cantidadUnidadesSueltas": 9999,
+    "enPromocion": false,
+    "precio": 2000
+  },
+  {
+    "codigo": "77932693",
+    "nombre": "Topline 7 Naranja",
+    "precioCosto": 0,
+    "precioVenta": 2000,
+    "cantidadUnidadesSueltas": 9999,
+    "enPromocion": false,
+    "precio": 2000
+  },
+  {
+    "codigo": "77983794",
+    "nombre": "Topline 7 Bubble Fun",
+    "precioCosto": 0,
+    "precioVenta": 2000,
+    "cantidadUnidadesSueltas": 9999,
+    "enPromocion": false,
+    "precio": 2000
+  },
+  {
+    "codigo": "7790580116675",
+    "nombre": "Misky Roll",
+    "precioCosto": 0,
+    "precioVenta": 2000,
+    "cantidadUnidadesSueltas": 9999,
+    "enPromocion": false,
+    "precio": 2000
+  },
+  {
+    "codigo": "77964137",
+    "nombre": "Topline 7 Methol",
+    "precioCosto": 0,
+    "precioVenta": 2000,
+    "cantidadUnidadesSueltas": 9999,
+    "enPromocion": false,
+    "precio": 2000
+  },
+  {
+    "codigo": "77931764",
+    "nombre": "Topline 7 X-plosive Mint",
+    "precioCosto": 0,
+    "precioVenta": 2000,
+    "cantidadUnidadesSueltas": 9999,
+    "enPromocion": false,
+    "precio": 2000
+  },
+  {
+    "codigo": "77939753",
+    "nombre": "Topline 7 Atomic Srong",
+    "precioCosto": 0,
+    "precioVenta": 2000,
+    "cantidadUnidadesSueltas": 9999,
+    "enPromocion": false,
+    "precio": 2000
+  },
+  {
+    "codigo": "77993779",
+    "nombre": "Topline Strong",
+    "precioCosto": 0,
+    "precioVenta": 1500,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 1500
+  },
+  {
+    "codigo": "77988270",
+    "nombre": "Topline Menta",
+    "precioCosto": 0,
+    "precioVenta": 1500,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 1500
+  },
+  {
+    "codigo": "77980922",
+    "nombre": "MenthoPlus Tropical",
+    "precioCosto": 0,
+    "precioVenta": 2000,
+    "cantidadUnidadesSueltas": 9999,
+    "enPromocion": false,
+    "precio": 2000
+  },
+  {
+    "codigo": "77958631",
+    "nombre": "MenthoPlus Cereza",
+    "precioCosto": 0,
+    "precioVenta": 2000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 2000
+  },
+  {
+    "codigo": "77980915",
+    "nombre": "MenthoPlus Sandia",
+    "precioCosto": 0,
+    "precioVenta": 2000,
+    "cantidadUnidadesSueltas": 9999,
+    "enPromocion": false,
+    "precio": 2000
+  },
+  {
+    "codigo": "77958648",
+    "nombre": "MenthoPlus Strong",
+    "precioCosto": 0,
+    "precioVenta": 2000,
+    "cantidadUnidadesSueltas": 9999,
+    "enPromocion": false,
+    "precio": 2000
+  },
+  {
+    "codigo": "77901095",
+    "nombre": "MenthoPlus Zero Strong",
+    "precioCosto": 0,
+    "precioVenta": 2000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 2000
+  },
+  {
+    "codigo": "77946805",
+    "nombre": "MenthoPlus Zero Cereza",
+    "precioCosto": 0,
+    "precioVenta": 2000,
+    "cantidadUnidadesSueltas": 9999,
+    "enPromocion": false,
+    "precio": 2000
+  },
+  {
+    "codigo": "7798094340012",
+    "nombre": "Mentitas",
+    "precioCosto": 0,
+    "precioVenta": 1000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 1000
+  },
+  {
+    "codigo": "7790580141554",
+    "nombre": "Flics Menta",
+    "precioCosto": 0,
+    "precioVenta": 1000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 1000
+  },
+  {
+    "codigo": "77958624",
+    "nombre": "MenthoPlus Metol",
+    "precioCosto": 0,
+    "precioVenta": 2000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 2000
+  },
+  {
+    "codigo": "77916525",
+    "nombre": "Cereal Mix Almen&Chips",
+    "precioCosto": 0,
+    "precioVenta": 2500,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 2500
+  },
+  {
+    "codigo": "77916501",
+    "nombre": "Cereal Mix Origin.",
+    "precioCosto": 0,
+    "precioVenta": 2500,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 2500
+  },
+  {
+    "codigo": "77915818",
+    "nombre": "Cereal Mix Manz&Avena",
+    "precioCosto": 0,
+    "precioVenta": 2500,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 2500
+  },
+  {
+    "codigo": "7790580346614",
+    "nombre": "Bon o Bon Oblea B",
+    "precioCosto": 0,
+    "precioVenta": 2500,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 2500
+  },
+  {
+    "codigo": "7790580346515",
+    "nombre": "Bon o Bon Oblea N",
+    "precioCosto": 0,
+    "precioVenta": 2500,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 2500
+  },
+  {
+    "codigo": "77974648",
+    "nombre": "Tofi Relleno B",
+    "precioCosto": 0,
+    "precioVenta": 3500,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 3500
+  },
+  {
+    "codigo": "77953124",
+    "nombre": "Coffler Block",
+    "precioCosto": 0,
+    "precioVenta": 3500,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 3500
+  },
+  {
+    "codigo": "7794612065719",
+    "nombre": "Hamlet",
+    "precioCosto": 0,
+    "precioVenta": 2000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 2000
+  },
+  {
+    "codigo": "fizz",
+    "nombre": "Fizz",
+    "precioCosto": 0,
+    "precioVenta": 1000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 1000
+  },
+  {
+    "codigo": "77991584",
+    "nombre": "Fantoche B",
+    "precioCosto": 0,
+    "precioVenta": 2500,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 2500
+  },
+  {
+    "codigo": "77991577",
+    "nombre": "Fantoche N",
+    "precioCosto": 0,
+    "precioVenta": 2500,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 2500
+  },
+  {
+    "codigo": "7790040133587",
+    "nombre": "Aguila Clasico",
+    "precioCosto": 0,
+    "precioVenta": 3000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 3000
+  },
+  {
+    "codigo": "7792860008748",
+    "nombre": "Mantecol",
+    "precioCosto": 0,
+    "precioVenta": 3000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 3000
+  },
+  {
+    "codigo": "77961815",
+    "nombre": "Bon o Bon B",
+    "precioCosto": 0,
+    "precioVenta": 1000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 1000
+  },
+  {
+    "codigo": "77958921",
+    "nombre": "Bon o Bon N",
+    "precioCosto": 0,
+    "precioVenta": 1000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 1000
+  },
+  {
+    "codigo": "7790040374607",
+    "nombre": "Saladix J&Q",
+    "precioCosto": 0,
+    "precioVenta": 4500,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 4500
+  },
+  {
+    "codigo": "7790040155633",
+    "nombre": "Saladix Cheddar",
+    "precioCosto": 0,
+    "precioVenta": 4500,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 4500
+  },
+  {
+    "codigo": "7790580716806",
+    "nombre": "Saladix Calabresa",
+    "precioCosto": 0,
+    "precioVenta": 4500,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 4500
+  },
+  {
+    "codigo": "7790628000195",
+    "nombre": "Mauri Salvado",
+    "precioCosto": 0,
+    "precioVenta": 4000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 4000
+  },
+  {
+    "codigo": "7798187212486",
+    "nombre": "Quento Pimenton",
+    "precioCosto": 0,
+    "precioVenta": 5000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 5000
+  },
+  {
+    "codigo": "7798187211885",
+    "nombre": "Quento Serrano",
+    "precioCosto": 0,
+    "precioVenta": 5000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 5000
+  },
+  {
+    "codigo": "7798187212189",
+    "nombre": "Quento BBQ",
+    "precioCosto": 0,
+    "precioVenta": 5000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 5000
+  },
+  {
+    "codigo": "7798187212196",
+    "nombre": "Quento Asado",
+    "precioCosto": 0,
+    "precioVenta": 5000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 5000
+  },
+  {
+    "codigo": "7798187212158",
+    "nombre": "Quento Salame",
+    "precioCosto": 0,
+    "precioVenta": 5000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 5000
+  },
+  {
+    "codigo": "7798187212165",
+    "nombre": "Quento Mostaza",
+    "precioCosto": 0,
+    "precioVenta": 5000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 5000
+  },
+  {
+    "codigo": "7798187212202",
+    "nombre": "Quento Cheddar",
+    "precioCosto": 0,
+    "precioVenta": 5000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 5000
+  },
+  {
+    "codigo": "7798187212172",
+    "nombre": "Quento Limon",
+    "precioCosto": 0,
+    "precioVenta": 5000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 5000
+  },
+  {
+    "codigo": "7798187211854",
+    "nombre": "Quento Cebolla y Crema",
+    "precioCosto": 0,
+    "precioVenta": 5000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 5000
+  },
+  {
+    "codigo": "7798187211861",
+    "nombre": "Quento Ketchup",
+    "precioCosto": 0,
+    "precioVenta": 5000,
+    "cantidadUnidadesSueltas": 999,
+    "enPromocion": false,
+    "precio": 5000
   }
 ]
