@@ -2,14 +2,15 @@ import express from "express";
 import multer from "multer";
 import sgMail from "@sendgrid/mail";
 import dotenv from "dotenv";
+import { soloSupervisorOEmpleado } from "../middleware/auth.js";
 
 dotenv.config();
 const router = express.Router();
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024 } }); // límite 10MB
 
-sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+if (process.env.SENDGRID_API_KEY) sgMail.setApiKey(process.env.SENDGRID_API_KEY);
 
-router.post("/", upload.single("file"), async (req, res) => {
+router.post("/", soloSupervisorOEmpleado, upload.single("file"), async (req, res) => {
     if (!req.file) return res.status(400).json({ error: "Archivo no recibido" });
 
     const msg = {

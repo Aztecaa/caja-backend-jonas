@@ -1,35 +1,45 @@
 import { Server } from "socket.io";
 import {
-  productos,
-  guardarStock,
-  cargarStockInicial,
-  hacerBackupDiario,
+  ErrorNegocio,
+  listarProductos,
+  listarLotes,
+  listarBultos,
+  guardarProducto,
+  eliminarProducto,
+  guardarBulto,
+  eliminarBulto,
+  guardarLote,
+  eliminarLote,
+  importarProductos,
+  registrarVenta,
+  crearBackup,
+  backupDiario,
   exportarStockJSON,
-  importarStockJSON,
-} from "./stockHandler.js";
-import {
-  lotes,
-  guardarLotes,
-  cargarLotesInicial,
-  normalizarLote,
-  consumirLotesFEFO,
-} from "./loteHandler.js";
-import {
-  bultos,
-  guardarBultos,
-  cargarBultosInicial,
-  normalizarBulto,
-} from "./bultoHandler.js";
+} from "./db/repo.js";
+import { verificarToken } from "./middleware/auth.js";
+
+// Eventos que modifican o exportan stock: solo supervisor
+const EVENTOS_SUPERVISOR = [
+  "agregarProducto",
+  "eliminarProducto",
+  "agregarBulto",
+  "eliminarBulto",
+  "agregarLote",
+  "eliminarLote",
+  "exportarStock",
+  "importarStock",
+  "hacerBackup",
+];
+
+// Mensaje seguro para el usuario: el detalle técnico queda solo en el log
+const mensajeDe = (err, porDefecto) =>
+  err instanceof ErrorNegocio ? err.message : porDefecto;
 
 export default async function initSocketServer(server, allowedOrigins) {
-  await cargarStockInicial();
-  await cargarLotesInicial();
-  await cargarBultosInicial();
   console.log("🚀 Inicializando Socket.IO...");
 
-  await hacerBackupDiario();
   setInterval(() => {
-    hacerBackupDiario().catch(console.error);
+    backupDiario().catch((e) => console.error("❌ Backup diario:", e.message));
   }, 6 * 60 * 60 * 1000);
 
   const io = new Server(server, {
@@ -40,192 +50,158 @@ export default async function initSocketServer(server, allowedOrigins) {
     },
   });
 
-  function normalizarProducto(data) {
-    const precioVenta = Number(data.precioVenta ?? data.precio ?? 0) || 0;
-    const precioCosto = Number(data.precioCosto ?? data.costo ?? 0) || 0;
-    const cantidad = Number(data.cantidadUnidadesSueltas ?? data.cantidad ?? 0) || 0;
-    return {
-      codigo: String(data.codigo || "").trim(),
-      nombre: (data.nombre || "Sin nombre").trim(),
-      precioCosto,
-      precioVenta,
-      cantidadUnidadesSueltas: cantidad,
-      enPromocion: Boolean(data.enPromocion),
-      precio: precioVenta,
+  // Solo se conecta quien trae un token válido
+  io.use((socket, next) => {
+    try {
+      socket.data.user = verificarToken(socket.handshake.auth?.token);
+      if (socket.data.user.rol === "faltantes") return next(new Error("Acceso solo por Faltantes"));
+      next();
+    } catch {
+      next(new Error("No autenticado"));
+    }
+  });
+
+  const emitirStock = async () => io.emit("stockActualizado", await listarProductos());
+  const emitirLotes = async () => io.emit("lotesActualizados", await listarLotes());
+  const emitirBultos = async () => io.emit("bultosActualizados", await listarBultos());
+
+  io.on("connection", async (socket) => {
+    const usuario = socket.data.user.userName;
+    console.log(`🟢 Cliente conectado: ${socket.id} (${usuario})`);
+
+    socket.use(([evento], next) => {
+      if (EVENTOS_SUPERVISOR.includes(evento) && socket.data.user.rol !== "supervisor") {
+        socket.emit("errorStock", { msg: "Sin permisos" });
+        return next(new Error("Sin permisos"));
+      }
+      next();
+    });
+    socket.on("error", () => {});
+
+    // Cada handler atrapa sus errores: una falla de la base nunca tumba el servidor
+    const seguro = (porDefecto, fn) => async (...args) => {
+      try {
+        await fn(...args);
+      } catch (err) {
+        console.error(`❌ ${porDefecto}:`, err.message);
+        socket.emit("errorStock", { msg: mensajeDe(err, porDefecto) });
+      }
     };
-  }
 
-  io.on("connection", (socket) => {
-    console.log(`🟢 Cliente conectado: ${socket.id}`);
-    socket.emit("stockActualizado", productos);
-    socket.emit("lotesActualizados", lotes);
-    socket.emit("bultosActualizados", bultos);
+    try {
+      socket.emit("stockActualizado", await listarProductos());
+      socket.emit("lotesActualizados", await listarLotes());
+      socket.emit("bultosActualizados", await listarBultos());
+    } catch (err) {
+      console.error("❌ No se pudo enviar el stock inicial:", err.message);
+      socket.emit("errorStock", { msg: "No se pudo leer el stock del servidor" });
+    }
 
-    socket.on("agregarProducto", async (data) => {
+    socket.on(
+      "agregarProducto",
+      seguro("No se pudo guardar el producto", async (data) => {
+        if (await guardarProducto(data, usuario)) await emitirStock();
+      })
+    );
+
+    socket.on(
+      "eliminarProducto",
+      seguro("No se pudo eliminar el producto", async (codigo) => {
+        if (await eliminarProducto(String(codigo), usuario)) await emitirStock();
+      })
+    );
+
+    // payload: { ticketId, metodoPago, items } (o, en versiones viejas, solo el array de items)
+    // ack: responde { ok } para que la caja sepa si la venta quedó registrada
+    socket.on("confirmarVenta", async (payload, ack) => {
+      const responder = typeof ack === "function" ? ack : () => {};
       try {
-        const prod = normalizarProducto(data);
-        if (!prod.codigo) return;
-        const idx = productos.findIndex((p) => p.codigo === prod.codigo);
-        if (idx >= 0) productos[idx] = { ...productos[idx], ...prod };
-        else productos.push(prod);
-        await guardarStock();
-        io.emit("stockActualizado", productos);
-      } catch (err) {
-        console.error("Error en agregarProducto:", err);
-        socket.emit("errorStock", { msg: "No se pudo guardar el producto" });
-      }
-    });
+        const { ticketId, metodoPago, items } = Array.isArray(payload)
+          ? { items: payload }
+          : payload || {};
+        const resultado = await registrarVenta({ ticketId, metodoPago, items }, usuario);
+        if (!resultado) return responder({ ok: false, msg: "La venta no tiene productos válidos" });
 
-    socket.on("eliminarProducto", async (codigo) => {
-      try {
-        const index = productos.findIndex((p) => p.codigo === codigo);
-        if (index !== -1) {
-          productos.splice(index, 1);
-          await guardarStock();
-          io.emit("stockActualizado", productos);
+        if (!resultado.duplicada) {
+          await emitirStock();
+          await emitirLotes();
         }
+        responder({ ok: true, ventaId: resultado.ventaId, duplicada: resultado.duplicada });
       } catch (err) {
-        console.error("Error en eliminarProducto:", err);
+        console.error("❌ Error en confirmarVenta:", err.message);
+        responder({ ok: false, msg: "No se pudo registrar la venta" });
       }
     });
 
-    socket.on("confirmarVenta", async (items) => {
-      try {
-        if (!Array.isArray(items)) return;
-        items.forEach(({ codigo, cantidad }) => {
-          const p = productos.find((x) => x.codigo === codigo);
-          if (p) {
-            p.cantidadUnidadesSueltas = Math.max(
-              (p.cantidadUnidadesSueltas || 0) - (Number(cantidad) || 0),
-              0
-            );
-          }
-          consumirLotesFEFO(codigo, cantidad);
-        });
-        await guardarStock();
-        await guardarLotes();
-        io.emit("stockActualizado", productos);
-        io.emit("lotesActualizados", lotes);
-      } catch (err) {
-        console.error("Error en confirmarVenta:", err);
-      }
-    });
+    socket.on(
+      "agregarBulto",
+      seguro("No se pudo guardar el bulto", async (data) => {
+        await guardarBulto(data);
+        await emitirBultos();
+      })
+    );
 
-    socket.on("agregarBulto", async (data) => {
-      try {
-        const bulto = normalizarBulto(data);
-        if (!bulto.codigo || !bulto.unidadAsignada || !bulto.unidadesPorBulto) {
-          socket.emit("errorStock", {
-            msg: "Código, producto asignado y unidades por bulto son obligatorios",
-          });
-          return;
-        }
-        const idx = bultos.findIndex((b) => b.codigo === bulto.codigo);
-        if (idx >= 0) bultos[idx] = { ...bultos[idx], ...bulto };
-        else bultos.push(bulto);
-
-        await guardarBultos();
-        io.emit("bultosActualizados", bultos);
-      } catch (err) {
-        console.error("Error en agregarBulto:", err);
-        socket.emit("errorStock", { msg: "No se pudo guardar el bulto" });
-      }
-    });
-
-    socket.on("eliminarBulto", async (codigo) => {
-      try {
-        const index = bultos.findIndex((b) => b.codigo === codigo);
-        if (index !== -1) {
-          bultos.splice(index, 1);
-          await guardarBultos();
-          io.emit("bultosActualizados", bultos);
-        }
-      } catch (err) {
-        console.error("Error en eliminarBulto:", err);
-      }
-    });
+    socket.on(
+      "eliminarBulto",
+      seguro("No se pudo eliminar el bulto", async (codigo) => {
+        await eliminarBulto(String(codigo));
+        await emitirBultos();
+      })
+    );
 
     // data: { id, codigoBulto, cantidadBultos, costoLote, fechaVencimiento }
-    socket.on("agregarLote", async (data) => {
-      try {
-        const bulto = bultos.find((b) => b.codigo === data.codigoBulto);
-        if (!bulto) {
-          socket.emit("errorStock", { msg: "No existe un bulto con ese código" });
-          return;
-        }
+    socket.on(
+      "agregarLote",
+      seguro("No se pudo guardar el lote", async (data) => {
+        await guardarLote(data, usuario);
+        await emitirLotes();
+        await emitirStock();
+      })
+    );
 
-        const lote = normalizarLote(data, bulto);
-        if (!lote.id) {
-          socket.emit("errorStock", { msg: "Falta el número/id de lote" });
-          return;
-        }
+    socket.on(
+      "eliminarLote",
+      seguro("No se pudo eliminar el lote", async (id) => {
+        await eliminarLote(String(id));
+        await emitirLotes();
+      })
+    );
 
-        const idx = lotes.findIndex((l) => l.id === lote.id);
-        if (idx >= 0) lotes[idx] = { ...lotes[idx], ...lote };
-        else lotes.push(lote);
-
-        // Suma las unidades del lote al stock del producto unitario vinculado
-        const prod = productos.find((p) => p.codigo === lote.unidadAsignada);
-        if (prod) {
-          prod.cantidadUnidadesSueltas =
-            (prod.cantidadUnidadesSueltas || 0) + lote.unidadesContenidas;
-        }
-
-        await guardarLotes();
-        await guardarStock();
-        io.emit("lotesActualizados", lotes);
-        io.emit("stockActualizado", productos);
-      } catch (err) {
-        console.error("Error en agregarLote:", err);
-        socket.emit("errorStock", { msg: "No se pudo guardar el lote" });
-      }
-    });
-
-    socket.on("eliminarLote", async (id) => {
-      try {
-        const index = lotes.findIndex((l) => l.id === id);
-        if (index !== -1) {
-          lotes.splice(index, 1);
-          await guardarLotes();
-          io.emit("lotesActualizados", lotes);
-        }
-      } catch (err) {
-        console.error("Error en eliminarLote:", err);
-      }
-    });
-
-    socket.on("exportarStock", async () => {
-      try {
+    socket.on(
+      "exportarStock",
+      seguro("Error al exportar", async () => {
         const json = await exportarStockJSON();
         socket.emit("stockExportado", { json, fecha: new Date().toISOString() });
-      } catch {
-        socket.emit("errorStock", { msg: "Error al exportar" });
-      }
-    });
+      })
+    );
 
-    socket.on("importarStock", async (data) => {
-      try {
+    socket.on(
+      "importarStock",
+      seguro("Error al importar", async (data) => {
         const { json, reemplazar = false } = data || {};
-        if (!json) {
-          socket.emit("errorStock", { msg: "No se recibió JSON" });
-          return;
+        if (!json) throw new ErrorNegocio("No se recibió JSON");
+        let lista;
+        try {
+          lista = JSON.parse(json);
+        } catch {
+          throw new ErrorNegocio("El archivo no es un JSON válido");
         }
-        await importarStockJSON(json, { reemplazar });
+        const productos = await importarProductos(lista, { reemplazar }, usuario);
         io.emit("stockActualizado", productos);
         socket.emit("importacionOk", {
           total: productos.length,
           modo: reemplazar ? "reemplazo" : "merge",
         });
-      } catch (err) {
-        console.error("Error importando:", err);
-        socket.emit("errorStock", { msg: err.message || "Error al importar" });
-      }
-    });
+      })
+    );
 
-    socket.on("hacerBackup", async () => {
-      await hacerBackupDiario();
-      socket.emit("backupOk", { fecha: new Date().toISOString() });
-    });
+    socket.on(
+      "hacerBackup",
+      seguro("No se pudo hacer el backup", async () => {
+        await crearBackup("manual");
+        socket.emit("backupOk", { fecha: new Date().toISOString() });
+      })
+    );
 
     socket.on("disconnect", () => {
       console.log(`🔴 Cliente desconectado: ${socket.id}`);

@@ -1,56 +1,38 @@
-//authController.js
 import dotenv from "dotenv";
+import bcrypt from "bcrypt";
+import { ROLES, firmarToken } from "../middleware/auth.js";
 dotenv.config();
 
-// Función para cargar los usuarios desde .env
-const cargarUsuarios = () => [
-  {
-    userName: process.env.USER1_USERNAME,
-    password: process.env.USER1_PASSWORD,
-    rol: process.env.USER1_ROLE,
-  },
-  {
-    userName: process.env.USER2_USERNAME,
-    password: process.env.USER2_PASSWORD,
-    rol: process.env.USER2_ROLE,
-  },
-];
+const cargarUsuarios = () => {
+  const usuarios = [];
+  for (let i = 1; process.env[`USER${i}_USERNAME`]; i++) {
+    let rol = (process.env[`USER${i}_ROLE`] || "").trim().toLowerCase();
+    if (!ROLES.includes(rol)) rol = "employee";
+    usuarios.push({
+      userName: process.env[`USER${i}_USERNAME`],
+      password: process.env[`USER${i}_PASSWORD`] || "",
+      passwordHash: process.env[`USER${i}_PASSWORD_HASH`] || "",
+      rol,
+    });
+  }
+  return usuarios;
+};
 
-export const login = (req, res) => {
+export const login = async (req, res) => {
   try {
-    const usuarios = cargarUsuarios();
-    const { userName, password } = req.body;
-
-    console.log("Intento de login con:", { userName, password });
-
-    // Validación simple
-    if (!userName || !password) {
-      return res.status(400).json({ error: "Faltan credenciales" });
-    }
-
-    const usuario = usuarios.find(
-      (u) =>
-        u.userName.toLowerCase().trim() === userName.toLowerCase().trim() &&
-        u.password === password.trim()
-    );
-
-    if (usuario) {
-      return res.json({
-        mensaje: "Login exitoso",
-        rol: usuario.rol,
-        userName: usuario.userName,
-      });
-    }
-
-    console.log("Login fallido");
-    return res.status(401).json({ error: "Contraseña o usuario invalido" });
+    if (!process.env.JWT_SECRET) return res.status(500).json({ error: "Servidor sin JWT_SECRET configurado" });
+    const { userName, password } = req.body || {};
+    if (!userName || !password) return res.status(400).json({ error: "Faltan credenciales" });
+    const nombre = String(userName).toLowerCase().trim();
+    const usuario = cargarUsuarios().find(u => u.userName.toLowerCase().trim() === nombre);
+    let valido = false;
+    if (usuario?.passwordHash) valido = await bcrypt.compare(String(password), usuario.passwordHash);
+    else if (usuario?.password) valido = usuario.password === String(password);
+    if (!usuario || !valido) return res.status(401).json({ error: "Usuario o contraseña inválidos" });
+    return res.json({ mensaje: "Login exitoso", rol: usuario.rol, userName: usuario.userName, token: firmarToken(usuario) });
   } catch (err) {
-    console.error("Error en login:", err);
+    console.error("Error en login:", err.message);
     return res.status(500).json({ error: "Error interno del servidor" });
   }
 };
-
-// Registro deshabilitado
-export const registrar = (req, res) => {
-  return res.status(403).json({ error: "Registro deshabilitado en esta app" });
-};
+export const registrar = (_req, res) => res.status(403).json({ error: "Registro deshabilitado en esta app" });

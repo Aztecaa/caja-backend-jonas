@@ -1,14 +1,16 @@
 import express from "express";
 import {
-  productos,
+  ErrorNegocio,
+  listarProductos,
   exportarStockJSON,
-  importarStockJSON,
-  hacerBackupDiario,
-  getRutas,
-} from "../stockHandler.js";
+  importarProductos,
+  crearBackup,
+} from "../db/repo.js";
 import ExcelJS from "exceljs";
+import { soloSupervisor } from "../middleware/auth.js";
 
 const router = express.Router();
+router.use(soloSupervisor);
 
 router.get("/export/json", async (req, res) => {
   try {
@@ -20,7 +22,8 @@ router.get("/export/json", async (req, res) => {
     );
     res.send(json);
   } catch (err) {
-    res.status(500).json({ ok: false, msg: err.message });
+    console.error("❌ stock export:", err.message);
+    res.status(500).json({ ok: false, msg: "Error interno del servidor" });
   }
 });
 
@@ -39,6 +42,7 @@ router.get("/export/excel", async (req, res) => {
       { header: "Margen %", key: "margen", width: 12 },
     ];
 
+    const productos = await listarProductos();
     productos.forEach((p) => {
       const costo = Number(p.precioCosto) || 0;
       const venta = Number(p.precioVenta) || 0;
@@ -75,7 +79,8 @@ router.get("/export/excel", async (req, res) => {
     res.end();
   } catch (err) {
     console.error(err);
-    res.status(500).json({ ok: false, msg: err.message });
+    console.error("❌ stock export:", err.message);
+    res.status(500).json({ ok: false, msg: "Error interno del servidor" });
   }
 });
 
@@ -85,9 +90,11 @@ router.post("/import", express.json({ limit: "10mb" }), async (req, res) => {
     if (!json) {
       return res.status(400).json({ ok: false, msg: "Falta el campo json" });
     }
-    const resultado = await importarStockJSON(
-      typeof json === "string" ? json : JSON.stringify(json),
-      { reemplazar: Boolean(reemplazar) }
+    const lista = typeof json === "string" ? JSON.parse(json) : json;
+    const resultado = await importarProductos(
+      lista,
+      { reemplazar: Boolean(reemplazar) },
+      req.user.userName
     );
     if (req.io) req.io.emit("stockActualizado", resultado);
     res.json({
@@ -96,21 +103,30 @@ router.post("/import", express.json({ limit: "10mb" }), async (req, res) => {
       modo: reemplazar ? "reemplazo" : "merge",
     });
   } catch (err) {
-    res.status(400).json({ ok: false, msg: err.message });
+    const esNegocio = err instanceof ErrorNegocio || err instanceof SyntaxError;
+    res.status(esNegocio ? 400 : 500).json({
+      ok: false,
+      msg: esNegocio ? err.message : "Error interno del servidor",
+    });
   }
 });
 
 router.post("/backup", async (req, res) => {
   try {
-    await hacerBackupDiario();
-    res.json({ ok: true, msg: "Backup realizado", rutas: getRutas() });
+    await crearBackup("manual");
+    res.json({ ok: true, msg: "Backup guardado en la base de datos" });
   } catch (err) {
-    res.status(500).json({ ok: false, msg: err.message });
+    console.error("❌ backup:", err.message);
+    res.status(500).json({ ok: false, msg: "No se pudo hacer el backup" });
   }
 });
 
-router.get("/info", (req, res) => {
-  res.json({ totalProductos: productos.length, rutas: getRutas() });
+router.get("/info", async (req, res) => {
+  try {
+    res.json({ totalProductos: (await listarProductos()).length });
+  } catch (err) {
+    res.status(500).json({ ok: false, msg: "Error interno del servidor" });
+  }
 });
 
 export default router;

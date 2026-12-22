@@ -1,80 +1,56 @@
 import express from "express";
-import { productos, guardarStock } from "../stockHandler.js";
+import {
+  ErrorNegocio,
+  listarProductos,
+  guardarProducto,
+  eliminarProducto,
+} from "../db/repo.js";
+import { requiereLogin, soloSupervisor, soloSupervisorOEmpleado } from "../middleware/auth.js";
 
 const router = express.Router();
 
-router.get("/", (req, res) => {
-  res.json(productos);
-});
+const fallo = (res, err) => {
+  console.error("❌ /api/productos:", err.message);
+  const status = err instanceof ErrorNegocio ? 400 : 500;
+  res.status(status).json({
+    ok: false,
+    msg: err instanceof ErrorNegocio ? err.message : "Error interno del servidor",
+  });
+};
 
-router.post("/", async (req, res) => {
+router.get("/", soloSupervisorOEmpleado, async (req, res) => {
   try {
-    let {
-      codigo = "",
-      nombre = "",
-      precioCosto = 0,
-      precioVenta = 0,
-      cantidadUnidadesSueltas = 0,
-      enPromocion = false,
-    } = req.body;
-
-    if (req.body.precio !== undefined && !precioVenta) {
-      precioVenta = Number(req.body.precio) || 0;
-    }
-    if (req.body.cantidad !== undefined && !cantidadUnidadesSueltas) {
-      cantidadUnidadesSueltas = Number(req.body.cantidad) || 0;
-    }
-    if (!codigo) {
-      return res.status(400).json({ ok: false, msg: "El código es obligatorio" });
-    }
-
-    precioCosto = Number(precioCosto) || 0;
-    precioVenta = Number(precioVenta) || 0;
-    cantidadUnidadesSueltas = Number(cantidadUnidadesSueltas) || 0;
-    enPromocion = Boolean(enPromocion);
-    nombre = (nombre || "").trim() || "Sin nombre";
-
-    const existente = productos.find((p) => p.codigo === codigo);
-    if (existente) {
-      existente.nombre = nombre;
-      existente.precioCosto = precioCosto;
-      existente.precioVenta = precioVenta;
-      existente.cantidadUnidadesSueltas = cantidadUnidadesSueltas;
-      existente.enPromocion = enPromocion;
-      existente.precio = precioVenta;
-    } else {
-      productos.push({
-        codigo,
-        nombre,
-        precioCosto,
-        precioVenta,
-        cantidadUnidadesSueltas,
-        enPromocion,
-        precio: precioVenta,
-      });
-    }
-
-    await guardarStock();
-    if (req.io) req.io.emit("stockActualizado", productos);
-    res.json({ ok: true, productos });
+    res.json(await listarProductos());
   } catch (err) {
-    res.status(500).json({ ok: false, msg: err.message });
+    fallo(res, err);
   }
 });
 
-router.delete("/:codigo", async (req, res) => {
+router.post("/", soloSupervisor, async (req, res) => {
   try {
-    const { codigo } = req.params;
-    const index = productos.findIndex((p) => p.codigo === codigo);
-    if (index === -1) {
-      return res.status(404).json({ ok: false, msg: "Producto no encontrado" });
+    if (!String(req.body?.codigo ?? "").trim()) {
+      return res.status(400).json({ ok: false, msg: "El código es obligatorio" });
     }
-    productos.splice(index, 1);
-    await guardarStock();
+    await guardarProducto(req.body, req.user.userName);
+    const productos = await listarProductos();
     if (req.io) req.io.emit("stockActualizado", productos);
     res.json({ ok: true, productos });
   } catch (err) {
-    res.status(500).json({ ok: false, msg: err.message });
+    fallo(res, err);
+  }
+});
+
+router.delete("/:codigo", soloSupervisor, async (req, res) => {
+  try {
+    const borrado = await eliminarProducto(req.params.codigo, req.user.userName);
+    if (!borrado) {
+      return res.status(404).json({ ok: false, msg: "Producto no encontrado" });
+    }
+    const productos = await listarProductos();
+    if (req.io) req.io.emit("stockActualizado", productos);
+    res.json({ ok: true, productos });
+  } catch (err) {
+    fallo(res, err);
   }
 });
 
