@@ -482,10 +482,11 @@ export async function listarMovimientos({ codigo, desde, hasta, limite = 500 } =
 export async function listarVentas({ desde, hasta, limite = 200 } = {}) {
   const params = [];
   const where = [];
-  filtroFechas("v.creada_en", { desde, hasta }, params, where);
+  filtroFechas("v.fecha", { desde, hasta }, params, where);
   params.push(Math.min(Math.max(parseInt(limite, 10) || 200, 1), 2000));
   const { rows } = await query(
-    `SELECT v.id, v.ticket_id, v.creada_en, v.usuario, v.metodo_pago, v.total,
+    `SELECT v.id, v.ticket_id, v.fecha AS creada_en, v.usuario, v.metodo_pago, v.total,
+              v.anulada, v.anulada_en, v.anulada_por,
        (SELECT COALESCE(jsonb_agg(jsonb_build_object(
           'codigo', i.codigo, 'nombre', i.nombre, 'cantidad', i.cantidad,
           'precio', i.precio_unitario) ORDER BY i.id), '[]'::jsonb)
@@ -501,18 +502,19 @@ export async function listarVentas({ desde, hasta, limite = 200 } = {}) {
 export async function resumenVentas({ desde, hasta } = {}) {
   const params = [];
   const where = [];
-  filtroFechas("v.creada_en", { desde, hasta }, params, where);
+  filtroFechas("v.fecha", { desde, hasta }, params, where);
   const cond = where.length ? "WHERE " + where.join(" AND ") : "";
 
   const porMetodo = await query(
     `SELECT v.metodo_pago, COUNT(*)::int AS tickets, SUM(v.total) AS total
-     FROM ventas v ${cond} GROUP BY v.metodo_pago ORDER BY v.metodo_pago`,
+     FROM ventas v ${cond}${cond ? " AND" : " WHERE"} NOT v.anulada
+     GROUP BY v.metodo_pago ORDER BY v.metodo_pago`,
     params
   );
   const margen = await query(
     `SELECT COALESCE(SUM(i.cantidad * i.precio_unitario),0) AS ingresos,
             COALESCE(SUM(i.cantidad * i.costo_unitario),0) AS costo
-     FROM venta_items i JOIN ventas v ON v.id = i.venta_id ${cond}`,
+     FROM venta_items i JOIN ventas v ON v.id = i.venta_id ${cond}${cond ? " AND" : " WHERE"} NOT v.anulada`,
     params
   );
   const { ingresos, costo } = margen.rows[0];
@@ -559,4 +561,93 @@ export async function actualizarStockMinimo(codigo, minimo) {
   );
   if (!rowCount) throw new ErrorNegocio("Producto no encontrado");
   return listarFaltantes();
+}
+
+
+/* ───────────── Gestión de caja y tickets (supervisor) ───────────── */
+
+export async function anularVenta(id, usuario, soloPropietario = false) {
+  const { rowCount } = await query(
+    `UPDATE ventas SET anulada = TRUE, anulada_en = now(), anulada_por = $2
+     WHERE id = $1 AND NOT anulada AND ($3::boolean = FALSE OR ventas.usuario = $2)`,
+    [Number(id), usuario, soloPropietario]
+  );
+  if (!rowCount) throw new ErrorNegocio("El ticket no existe o ya estaba anulado");
+  return true;
+}
+
+export async function cambiarMetodoVenta(id, metodoPago, usuario = null, soloPropietario = false) {
+  const metodo = String(metodoPago || "").trim().toLowerCase();
+  if (!["efectivo", "qr"].includes(metodo)) {
+    throw new ErrorNegocio("Método de pago inválido");
+  }
+  const { rowCount } = await query(
+    `UPDATE ventas SET metodo_pago = $2
+     WHERE id = $1 AND NOT anulada AND ($4::boolean = FALSE OR ventas.usuario = $3)`,
+    [Number(id), metodo, usuario, soloPropietario]
+  );
+  if (!rowCount) throw new ErrorNegocio("Ticket no encontrado o anulado");
+  return true;
+}
+
+export async function obtenerTurnoActivo() {
+  const { rows } = await query(
+    "SELECT id, abierto_por, apertura_en, monto_apertura, cerrado_por, cierre_en, monto_cierre, estado FROM turnos_caja WHERE estado = 'abierto' ORDER BY id DESC LIMIT 1"
+  );
+  return rows[0] || null;
+}
+
+export async function abrirTurnoCaja(usuario, monto = 0) {
+  const valor = Number(monto);
+  if (!Number.isFinite(valor) || valor < 0) throw new ErrorNegocio("Monto de apertura inválido");
+  return tx(async (c) => {
+    await c.query("SELECT pg_advisory_xact_lock(424242)");
+    const actual = await c.query("SELECT id FROM turnos_caja WHERE estado = 'abierto' FOR UPDATE");
+    if (actual.rowCount) throw new ErrorNegocio("Ya existe una caja abierta");
+    const { rows } = await c.query(
+      "INSERT INTO turnos_caja (abierto_por, monto_apertura) VALUES ($1,$2) RETURNING *",
+      [usuario, valor]
+    );
+    return rows[0];
+  });
+}
+
+export async function cerrarTurnoCaja(usuario, monto = 0) {
+  const valor = Number(monto);
+  if (!Number.isFinite(valor) || valor < 0) throw new ErrorNegocio("Monto de cierre inválido");
+  const { rows } = await query(
+    `UPDATE turnos_caja SET estado = 'cerrado', cerrado_por = $1,
+       cierre_en = now(), monto_cierre = $2
+     WHERE id = (SELECT id FROM turnos_caja WHERE estado = 'abierto' ORDER BY id DESC LIMIT 1)
+     RETURNING *`,
+    [usuario, valor]
+  );
+  if (!rows.length) throw new ErrorNegocio("No hay una caja abierta");
+  return rows[0];
+}
+
+export async function dashboardCaja({ desde, hasta } = {}) {
+  const params = [];
+  const where = ["NOT anulada"];
+  if (desde) { params.push(desde); where.push(`(fecha AT TIME ZONE 'America/Argentina/Buenos_Aires')::date >= $${params.length}::date`); }
+  if (hasta) { params.push(hasta); where.push(`(fecha AT TIME ZONE 'America/Argentina/Buenos_Aires')::date <= $${params.length}::date`); }
+  const { rows } = await query(
+    `SELECT COUNT(*)::int AS tickets,
+       COALESCE(SUM(total) FILTER (WHERE metodo_pago = 'efectivo'),0) AS efectivo,
+       COALESCE(SUM(total) FILTER (WHERE metodo_pago = 'qr'),0) AS qr,
+       COALESCE(SUM(total),0) AS total
+     FROM ventas WHERE ${where.join(" AND ")}`, params
+  );
+  return rows[0];
+}
+
+
+export async function listarTurnosCaja(limite = 50) {
+  const { rows } = await query(
+    `SELECT id, abierto_por, apertura_en, monto_apertura, cerrado_por, cierre_en,
+            monto_cierre, estado
+     FROM turnos_caja ORDER BY id DESC LIMIT $1`,
+    [Math.min(Math.max(parseInt(limite, 10) || 50, 1), 200)]
+  );
+  return rows;
 }

@@ -84,8 +84,26 @@ CREATE TABLE IF NOT EXISTS lotes (
 CREATE TABLE IF NOT EXISTS ventas (
   id bigserial PRIMARY KEY, ticket_id text UNIQUE, usuario text NOT NULL,
   metodo_pago text NOT NULL DEFAULT 'sin_dato', total numeric(14,2) NOT NULL DEFAULT 0,
-  fecha timestamptz NOT NULL DEFAULT now()
+  fecha timestamptz NOT NULL DEFAULT now(),
+  anulada boolean NOT NULL DEFAULT false,
+  anulada_en timestamptz,
+  anulada_por text
 );
+ALTER TABLE ventas ADD COLUMN IF NOT EXISTS anulada boolean NOT NULL DEFAULT false;
+ALTER TABLE ventas ADD COLUMN IF NOT EXISTS anulada_en timestamptz;
+ALTER TABLE ventas ADD COLUMN IF NOT EXISTS anulada_por text;
+CREATE TABLE IF NOT EXISTS turnos_caja (
+  id bigserial PRIMARY KEY,
+  abierto_por text NOT NULL,
+  apertura_en timestamptz NOT NULL DEFAULT now(),
+  monto_apertura numeric(14,2) NOT NULL DEFAULT 0,
+  cerrado_por text,
+  cierre_en timestamptz,
+  monto_cierre numeric(14,2),
+  estado text NOT NULL DEFAULT 'abierto' CHECK (estado IN ('abierto','cerrado'))
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_un_turno_abierto ON turnos_caja (estado) WHERE estado = 'abierto';
+CREATE INDEX IF NOT EXISTS idx_ventas_fecha ON ventas(fecha DESC);
 CREATE TABLE IF NOT EXISTS venta_items (
   id bigserial PRIMARY KEY, venta_id bigint NOT NULL REFERENCES ventas(id) ON DELETE CASCADE,
   codigo text NOT NULL, nombre text NOT NULL, cantidad numeric(14,3) NOT NULL,

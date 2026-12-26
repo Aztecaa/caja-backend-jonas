@@ -12,6 +12,8 @@ import {
   eliminarLote,
   importarProductos,
   registrarVenta,
+  anularVenta,
+  cambiarMetodoVenta,
   crearBackup,
   backupDiario,
   exportarStockJSON,
@@ -65,8 +67,15 @@ export default async function initSocketServer(server, allowedOrigins) {
   const emitirLotes = async () => io.emit("lotesActualizados", await listarLotes());
   const emitirBultos = async () => io.emit("bultosActualizados", await listarBultos());
 
+  let ultimoBorradorKiosco = null;
+
   io.on("connection", async (socket) => {
     const usuario = socket.data.user.userName;
+    const rol = socket.data.user.rol;
+    if (rol === "supervisor") {
+      socket.join("supervisores");
+      if (ultimoBorradorKiosco) socket.emit("kioscoBorradorActualizado", ultimoBorradorKiosco);
+    }
     console.log(`🟢 Cliente conectado: ${socket.id} (${usuario})`);
 
     socket.use(([evento], next) => {
@@ -125,12 +134,56 @@ export default async function initSocketServer(server, allowedOrigins) {
         if (!resultado.duplicada) {
           await emitirStock();
           await emitirLotes();
+          io.to("supervisores").emit("ticketsActualizados");
         }
         responder({ ok: true, ventaId: resultado.ventaId, duplicada: resultado.duplicada });
       } catch (err) {
         console.error("❌ Error en confirmarVenta:", err.message);
         responder({ ok: false, msg: "No se pudo registrar la venta" });
       }
+    });
+
+    // Employee puede corregir/anular únicamente sus propios tickets desde TablaCaja.
+    socket.on("cambiarMetodoTicketCaja", async (payload, ack) => {
+      const responder = typeof ack === "function" ? ack : () => {};
+      try {
+        if (rol !== "employee") throw new Error("Sin permisos");
+        await cambiarMetodoVenta(payload?.ventaId, payload?.metodoPago, usuario, true);
+        io.to("supervisores").emit("ticketsActualizados");
+        responder({ ok: true });
+      } catch (err) {
+        responder({ ok: false, msg: mensajeDe(err, "No se pudo cambiar el medio de pago") });
+      }
+    });
+
+    socket.on("anularTicketCaja", async (payload, ack) => {
+      const responder = typeof ack === "function" ? ack : () => {};
+      try {
+        if (rol !== "employee") throw new Error("Sin permisos");
+        await anularVenta(payload?.ventaId, usuario, true);
+        io.to("supervisores").emit("ticketsActualizados");
+        responder({ ok: true });
+      } catch (err) {
+        responder({ ok: false, msg: mensajeDe(err, "No se pudo anular el ticket") });
+      }
+    });
+
+    // El kiosco comparte su carrito en curso; solo lo reciben los supervisores.
+    socket.on("actualizarBorradorCaja", (data) => {
+      if (rol !== "employee") return;
+      const items = Array.isArray(data?.items) ? data.items.slice(0, 100).map((i) => ({
+        codigo: String(i.codigo || "").slice(0, 80),
+        nombre: String(i.nombre || "").slice(0, 160),
+        cantidad: Math.max(0, Number(i.cantidad) || 0),
+        precio: Math.max(0, Number(i.precio) || 0),
+      })) : [];
+      ultimoBorradorKiosco = {
+        usuario,
+        items,
+        total: items.reduce((sum, i) => sum + i.cantidad * i.precio, 0),
+        actualizadoEn: new Date().toISOString(),
+      };
+      io.to("supervisores").emit("kioscoBorradorActualizado", ultimoBorradorKiosco);
     });
 
     socket.on(
@@ -204,6 +257,10 @@ export default async function initSocketServer(server, allowedOrigins) {
     );
 
     socket.on("disconnect", () => {
+      if (rol === "employee" && ultimoBorradorKiosco?.usuario === usuario) {
+        ultimoBorradorKiosco = { usuario, items: [], total: 0, actualizadoEn: new Date().toISOString() };
+        io.to("supervisores").emit("kioscoBorradorActualizado", ultimoBorradorKiosco);
+      }
       console.log(`🔴 Cliente desconectado: ${socket.id}`);
     });
   });

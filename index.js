@@ -9,6 +9,7 @@ import productosRoutes from "./routes/productos.js";
 import stockIORoutes from "./routes/stockIO.js";
 import reportesRoutes from "./routes/reportes.js";
 import faltantesRoutes from "./routes/faltantes.js";
+import cajaRoutes from "./routes/caja.js";
 import initSocketServer from "./server.js";
 import { iniciarBase } from "./db/migrarJson.js";
 
@@ -72,6 +73,7 @@ app.use("/api/productos", productosRoutes);
 app.use("/api/stock", stockIORoutes);
 app.use("/api/reportes", reportesRoutes);
 app.use("/api/faltantes", faltantesRoutes);
+app.use("/api/caja", cajaRoutes);
 
 const server = createServer(app);
 
